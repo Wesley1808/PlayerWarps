@@ -16,9 +16,11 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -69,7 +71,7 @@ public final class PlayerWarpManager {
         return warp;
     }
 
-    public static boolean add(UUID owner, String name, Identifier dim, BlockPos blockPos) {
+    public static boolean add(UUID owner, String name, ResourceKey<Level> dim, BlockPos blockPos) {
         return playerWarps.putIfAbsent(name, new PlayerWarp(owner, name, dim, blockPos)) == null;
     }
 

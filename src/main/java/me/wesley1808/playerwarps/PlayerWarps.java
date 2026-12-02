@@ -19,7 +19,7 @@ public class PlayerWarps implements ModInitializer {
             ConfigManager.save();
         }
 
-        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+        ServerLifecycleEvents.SERVER_STARTING.register(server -> {
             PlayerWarpManager.load();
         });
 
@@ -28,7 +28,7 @@ public class PlayerWarps implements ModInitializer {
         });
 
         CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> {
-            PlayerWarpCommand.register(dispatcher, buildContext);
+            PlayerWarpCommand.register(dispatcher);
         });
     }
 }

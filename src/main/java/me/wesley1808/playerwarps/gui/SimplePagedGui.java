@@ -60,7 +60,7 @@ public class SimplePagedGui extends SimpleGui {
                         });
                         this.setSlot(index, builder.build());
                     } else {
-                        this.setSlot(index, GuiHelper.EMPTY_FILLER);
+                        this.setSlot(index, GuiHelper.FILLER);
                     }
                 }
                 case 51 -> {
@@ -74,13 +74,13 @@ public class SimplePagedGui extends SimpleGui {
                         });
                         this.setSlot(index, builder.build());
                     } else {
-                        this.setSlot(index, GuiHelper.EMPTY_FILLER);
+                        this.setSlot(index, GuiHelper.FILLER);
                     }
                 }
                 default -> {
                     int mod = index % 9;
                     if (mod == 0 || mod == 8 || index < 9 || index > 44) {
-                        this.setSlot(index, GuiHelper.EMPTY_FILLER);
+                        this.setSlot(index, GuiHelper.FILLER);
                     } else {
                         int row = index / 9 - 1;
                         int id = mod + row * 7 - 1 + this.page * 28;

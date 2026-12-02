@@ -20,9 +20,8 @@ import me.wesley1808.playerwarps.util.PwarpPerms;
 import me.wesley1808.playerwarps.util.Util;
 import me.wesley1808.teleportapi.api.TeleportManager;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -30,12 +29,14 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.apache.commons.lang3.text.WordUtils;
 import org.jetbrains.annotations.Nullable;
@@ -43,16 +44,16 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Collections;
 import java.util.List;
 
-import static com.mojang.brigadier.arguments.StringArgumentType.*;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 import static net.minecraft.commands.arguments.ResourceArgument.getResource;
 import static net.minecraft.commands.arguments.ResourceArgument.resource;
+import static net.minecraft.commands.arguments.StringArgument.*;
 
 public final class PlayerWarpCommand {
     public static final String WARP_NAME_KEY = "name";
 
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext) {
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         var builder = literal("pwarp");
         builder.executes(ctx -> openWarpGui(ctx.getSource().getPlayerOrException()));
 
@@ -125,7 +126,7 @@ public final class PlayerWarpCommand {
                         )
                         .then(literal("icon")
                                 .requires(PwarpPerms.require(PwarpPerms.EDIT_ICON, PermissionLevel.GAMEMASTERS))
-                                .then(argument("icon", resource(buildContext, Registries.ITEM))
+                                .then(argument("icon", resource(Registries.ITEM))
                                         .executes(ctx -> editWarpIcon(
                                                 ctx.getSource(),
                                                 getString(ctx, WARP_NAME_KEY),
@@ -198,7 +199,7 @@ public final class PlayerWarpCommand {
     private static int createWarp(ServerPlayer player, String name) throws CommandSyntaxException {
         List<PlayerWarp> warps = PlayerWarpManager.getWarps(warp -> warp.getOwner().equals(player.getUUID()));
         int maxWarps = PwarpPerms.getIntOption(player, PwarpPerms.CREATE_LIMIT, 0);
-        if (warps.size() >= maxWarps && !Commands.LEVEL_GAMEMASTERS.check(player.permissions())) {
+        if (warps.size() >= maxWarps && !CommandPermissionLevels.LEVEL_GAMEMASTERS.check(player.permissions())) {
             if (maxWarps == 0) {
                 player.sendSystemMessage(Formatter.parse(Config.instance().messages.noPermissionToCreate));
             } else {
@@ -213,7 +214,7 @@ public final class PlayerWarpCommand {
             return 0;
         }
 
-        Pair<Identifier, BlockPos> loc = getValidPosition(
+        Pair<ResourceKey<Level>, BlockPos> loc = getValidPosition(
                 player,
                 Config.instance().messages.worldCreateNotAllowed,
                 Config.instance().messages.createUnsafe
@@ -247,7 +248,7 @@ public final class PlayerWarpCommand {
             return 0;
         }
 
-        Pair<Identifier, BlockPos> loc = getValidPosition(
+        Pair<ResourceKey<Level>, BlockPos> loc = getValidPosition(
                 player,
                 Config.instance().messages.worldMoveNotAllowed,
                 Config.instance().messages.moveUnsafe
@@ -259,8 +260,8 @@ public final class PlayerWarpCommand {
         return Command.SINGLE_SUCCESS;
     }
 
-    private static Pair<Identifier, BlockPos> getValidPosition(ServerPlayer player, String worldBlacklisted, String positionUnsafe) throws CommandSyntaxException {
-        Identifier dimension = player.level().dimension().identifier();
+    private static Pair<ResourceKey<Level>, BlockPos> getValidPosition(ServerPlayer player, String worldBlacklisted, String positionUnsafe) throws CommandSyntaxException {
+        ResourceKey<Level> dimension = player.level().dimension();
         if (!Config.instance().pwarpAllowedWorlds.contains(dimension)) {
             throw Util.buildCommandException(worldBlacklisted);
         }
